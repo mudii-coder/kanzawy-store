@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1418">
+<title>كنزاوي | حاجات للبيت والمطبخ والحمام والموبايل</title>
+<meta name="description" content="كنزاوي - حاجات للبيت والمطبخ والحمام والموبايل: أدوات صغيرة بتسهّل اليوم. الدفع عند الاستلام والشحن حسب المحافظة.">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كنزاوي">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#mainShop">تخطى إلى المنتجات</a>
+
+<header class="site-header">
+  <div class="hdr-top">
+    <span>الدفع عند الاستلام</span><i class="dot"></i>
+    <span>الشحن بيتحسب في السلة حسب المحافظة</span><i class="dot"></i>
+    <span>دعم على واتساب</span>
+  </div>
+  <div class="brand-row">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+    </button>
+    <div class="brand">
+      <img class="brand-logo brand-logo-lg" src="assets/brand-lockup.png" alt="كنزاوي" width="647" height="164" fetchpriority="high">
+      <img class="brand-logo brand-logo-sm" src="assets/brand-lockup-sm.png" alt="كنزاوي" width="614" height="144" fetchpriority="high">
+      <span class="brand-url" id="brandUrlText" hidden>Kanzawy</span>
+    </div>
+    <div class="head-actions">
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="السلة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h-.5a1 1 0 0 0-.98.8L4.1 10H3a1 1 0 0 0 0 2h1.1l.9 4.5A2 2 0 0 0 7 18h10a2 2 0 0 0 1.96-1.57l1.02-5.1A1 1 0 0 0 19 10H6.28l.6-2.6h.12A2.5 2.5 0 0 0 9.5 9H17a1 1 0 0 0 0-2H9.5a.5.5 0 0 1-.5-.5V6a1 1 0 0 0-1-1H7z"/></svg>
+        <span class="cart-count" id="cartCount" hidden>0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="search-row">
+    <label class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18a8 8 0 1 1 5.29-2.03l4.37 4.37-1.42 1.42-4.37-4.37A7.96 7.96 0 0 1 10 18zm0-2a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/></svg>
+      <input id="search" type="search" inputmode="search" placeholder="دوّر على منتج… مروحة، حامل، فلتر" autocomplete="off" aria-label="ابحث في المنتجات">
+      <button id="clearSearch" class="clear-btn" type="button" aria-label="مسح البحث" hidden>&times;</button>
+    </label>
+  </div>
+
+  <nav class="chips" id="chips" aria-label="أقسام المتجر"></nav>
+</header>
+
+<!-- ============ القائمة الجانبية ============ -->
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="قائمة المتجر">
+  <div class="drawer-head">
+    <img class="brand-mark-img" src="assets/brand-mark.png" alt="" width="512" height="512" aria-hidden="true">
+    <div>
+      <strong>كنزاوي</strong>
+      <small id="drawerSub">حاجات للبيت والمطبخ، والدفع عند الاستلام</small>
+    </div>
+    <button class="icon-btn drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg>
+    </button>
+  </div>
+  <div class="drawer-acct">
+    <div id="dacOut">
+      <p class="dac-hi">أهلاً بيك</p>
+      <p class="dac-sub">سجّل دخولك تشوف طلباتك من أي موبايل، وتطلب أسرع.</p>
+      <div class="dac-btns">
+        <button class="dac-btn dac-btn-main" id="dacOpenIn" type="button">دخول</button>
+        <button class="dac-btn" id="dacOpenUp" type="button">حساب جديد</button>
+      </div>
+    </div>
+    <div id="dacIn" hidden>
+      <p class="dac-hi">أهلاً، <b id="dacName">—</b></p>
+      <p class="dac-sub" id="dacEmail">—</p>
+      <div class="dac-btns">
+        <button class="dac-btn dac-btn-main" data-go="account" data-close="1" type="button">حسابي وطلباتي</button>
+        <button class="dac-btn" id="dacLogout" type="button">خروج</button>
+      </div>
+    </div>
+    <div class="dac-form" id="dacForm" hidden>
+      <label class="dac-field"><span>الإيميل</span>
+        <input id="dacEmailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label class="dac-field"><span>كلمة السر</span>
+        <input id="dacPassInput" type="password" autocomplete="current-password" placeholder="٦ حروف على الأقل"></label>
+      <button class="dac-btn dac-btn-main" type="button" id="dacSubmit">دخول</button>
+      <button class="dac-social" type="button" id="dacGoogle" hidden><span class="soc-ico">G</span> المتابعة بحساب جوجل</button>
+      <button class="dac-social" type="button" id="dacFacebook" hidden><span class="soc-ico">f</span> المتابعة بحساب فيسبوك</button>
+      <p class="dac-msg" id="dacMsg"></p>
+      <button class="link-btn" type="button" id="dacToggle">معنديش حساب — أعمل حساب جديد</button>
+      <button class="link-btn" type="button" id="dacCancel">إلغاء</button>
+    </div>
+  </div>
+  <nav class="drawer-nav">
+    <button type="button" class="drawer-item" data-go="shop" data-close="1">
+      <span class="di-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4V4zm1 5h14v11h-4v-6h-6v6H5V9z"/></svg></span><span>الأقسام</span>
+    </button>
+    <button type="button" class="drawer-item" data-go="track">
+      <span class="di-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.2 6.3 3.1L12 10.4 5.7 7.3 12 4.2zM5 9.1l6 3v7.4l-6-3V9.1zm8 10.4v-7.4l6-3v7.4l-6 3z"/></svg></span><span>تتبع طلبك</span>
+    </button>
+    <button type="button" class="drawer-item" data-go="about">
+      <span class="di-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></span><span>من نحن</span>
+    </button>
+    <button type="button" class="drawer-item" data-go="contact">
+      <span class="di-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2z"/></svg></span><span>اتصل بنا</span>
+    </button>
+    <a class="drawer-item drawer-support" href="https://wa.me/201125278228?text=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%A3%D9%88%20%D8%B4%D9%83%D9%88%D9%89%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1" target="_blank" rel="noopener">
+      <span class="di-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7A9.82 9.82 0 0 0 12.04 2z"/></svg></span><span>استفسار أو شكوى</span>
+    </a>
+  </nav>
+  <div class="drawer-cats" id="drawerCats"></div>
+  <button type="button" class="drawer-item drawer-install" id="installBtn" hidden>
+    <span class="di-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.2l3.6-3.6L17 11l-5 5-5-5 1.4-1.4L12 13.2V3h0zM5 19h14v2H5z"/></svg></span><span>ثبّت المتجر على الشاشة</span>
+  </button>
+  <p class="drawer-install-hint" id="installHint" hidden>من سفاري: زر المشاركة، بعدين «إضافة إلى الشاشة الرئيسية».</p>
+  <p class="drawer-note">الدفع عند الاستلام · الشحن حسب المحافظة</p>
+</aside>
+
+<div class="notice" id="shipNotice" role="note">
+  <svg class="notice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h9.5c.55 0 1 .45 1 1V15H3a1 1 0 0 1-1-1V6.5c0-.55.45-1 1-1zm12.5 3H19l3 3.2V14a1 1 0 0 1-1 1h-1.1a2.9 2.9 0 0 0-5.8 0h-2.6V9.5c0-.55.45-1 1-1h2zM6.5 21a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4zm10.4 0a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/></svg>
+  <span>الدفع عند الاستلام &middot; <strong>الشحن حسب المحافظة</strong> وبيتحسب في السلة قبل التأكيد.</span>
+</div>
+
+<!-- ============ المتجر ============ -->
+<div id="pauseBanner" hidden style="max-width:1100px;margin:10px auto 0;padding:12px 14px;background:#fff4e5;border:1px solid #f0c98a;border-radius:14px;font-size:13.5px;line-height:1.8;color:#7a4a00">
+  <b>استقبال الطلبات واقف مؤقتًا.</b> مش بنستقبل طلبات جديدة لحد ما نتأكد من التوفر. تقدر تتفرج على المنتجات، ولو عايز حاجة كلّمنا على واتساب وهنرتبهالك أول ما نرجع.
+  <a id="pauseWa" href="#" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-weight:700;color:#7a4a00;text-decoration:underline">كلّمنا على واتساب</a>
+</div>
+
+<main id="viewShop">
+  <section class="bundles-sec" id="bundlesSec" aria-label="الباقات">
+    <div class="bundles-head">
+      <h2>الباقات</h2>
+      <p>أكتر من حاجة في باقة واحدة، بسعر واحد، والتوصيل بيتحسب في السلة حسب المحافظة وبيتدفع للمندوب عند الاستلام.</p>
+    </div>
+    <div class="grid grid-bundles" id="bundlesGrid"></div>
+  </section>
+  <div class="toolbar"><p id="resultCount" class="result-count" aria-live="polite"></p></div>
+  <section id="grid" class="grid" aria-label="المنتجات"></section>
+  <div id="empty" class="empty" hidden>
+    <span class="empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 0 4.9 14.3l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg></span>
+    <p class="empty-title">مفيش نتائج للبحث ده</p>
+    <p class="empty-sub">جرّب كلمة أبسط زي «مروحة» أو «حامل»، أو اختار قسم من فوق.</p>
+    <button id="resetFilters" class="btn-ghost" type="button">اعرض كل المنتجات</button>
+  </div>
+  <section class="how" aria-label="طريقة الطلب">
+    <h2>بتطلب إزاي؟</h2>
+    <ol>
+      <li>ضيف اللي عايزه للسلة، وحدد الكمية.</li>
+      <li>كمّل الخطوات: العنوان، الشحن، المراجعة والتأكيد.</li>
+      <li>هيتفتحلك واتساب برسالة فيها الأوردر كامل، ابعتها وهنأكدلك الطلب.</li>
+      <li>تستلم وتدفع كاش عند الاستلام.</li>
+    </ol>
+  </section>
+</main>
+
+<!-- ============ صفحة المنتج ============ -->
+<main id="viewProduct" hidden>
+  <div class="page-head">
+    <button class="back-btn" type="button" id="prodBack">→ رجوع للمتجر</button>
+  </div>
+  <div class="prod">
+    <div class="prod-media">
+      <img id="prodImg" alt="" width="600" height="600">
+      <span class="card-cat" id="prodCat"></span>
+    </div>
+    <div class="prod-info">
+      <p class="prod-crumb" id="prodCrumb"></p>
+      <h1 id="prodName" tabindex="-1"></h1>
+      <p class="prod-desc" id="prodDesc" hidden></p>
+      <div class="prod-price"><b id="prodPrice">0</b><span>ج.م</span></div>
+      <ul class="bundle-list" id="prodBundle" hidden></ul>
+      <div class="prod-actions">
+        <button class="btn-primary" id="prodAdd" type="button">أضف إلى السلة</button>
+        <a class="btn-ghost" id="prodAsk" href="#" target="_blank" rel="noopener">اسأل عن المنتج</a>
+      </div>
+      <ul class="prod-facts" id="prodFacts"></ul>
+      <div class="panel note-panel" id="prodNote"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ السلة ============ -->
+<main id="viewCart" hidden>
+  <div class="page-head">
+    <button class="back-btn" type="button" data-go="shop">→ رجوع للمتجر</button>
+    <h1>السلة</h1>
+    <span id="cartHeadCount" class="page-head-count"></span>
+  </div>
+  <div id="cartEmpty" class="empty" hidden>
+    <span class="empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h-.5a1 1 0 0 0-.98.8L4.1 10H3a1 1 0 0 0 0 2h1.1l.9 4.5A2 2 0 0 0 7 18h10a2 2 0 0 0 1.96-1.57l1.02-5.1A1 1 0 0 0 19 10H6.28l.6-2.6h.12A2.5 2.5 0 0 0 9.5 9H17a1 1 0 0 0 0-2H9.5a.5.5 0 0 1-.5-.5V6a1 1 0 0 0-1-1H7z"/></svg></span>
+    <p class="empty-title">السلة فاضية</p>
+    <p class="empty-sub">مفيش حاجة فيها لسه. اتفرج على الأقسام وابدأ من اللي محتاجه.</p>
+    <button class="btn-primary" type="button" data-go="shop">اتفرج على المنتجات</button>
+  </div>
+  <div id="cartBody">
+   <div class="cart-cols">
+    <div class="cart-main">
+    <ul id="cartList" class="cart-list" aria-label="منتجات السلة"></ul>
+    </div>
+    <div class="cart-side">
+    <div class="panel ship-panel">
+      <label class="field">
+        <span class="field-label">المحافظة (لحساب الشحن)</span>
+        <select id="cartGov"></select>
+      </label>
+      <p class="gov-note">بنشحن للمحافظات اللي في القائمة دي بس.</p>
+      <p class="ship-hint" id="shipHint" hidden></p>
+    </div>
+    <div class="panel totals">
+      <div class="trow"><span>الإجمالي الفرعي</span><b id="sumSubtotal">0 ج.م</b></div>
+      <div class="trow"><span id="sumShipLabel">الشحن</span><b id="sumShip">—</b></div>
+      <div class="trow grand"><span id="sumTotalLabel">الإجمالي</span><b id="sumTotal">0 ج.م</b></div>
+      <p class="totals-note">الأسعار بالجنيه المصري، والدفع كاش عند الاستلام.</p>
+    </div>
+    <button class="btn-primary" id="toCheckout" type="button">متابعة الطلب</button>
+    </div>
+   </div>
+  </div>
+</main>
+
+<!-- ============ إتمام الطلب (٣ خطوات) ============ -->
+<main id="viewCheckout" hidden>
+  <div class="page-head">
+    <button class="back-btn" type="button" id="coBack">→ رجوع</button>
+    <h1>إتمام الطلب</h1>
+  </div>
+
+  <ol class="steps" id="steps">
+    <li class="step" data-step="1"><span class="st-dot">1</span><span class="st-txt">العنوان</span></li>
+    <li class="step" data-step="2"><span class="st-dot">2</span><span class="st-txt">الشحن</span></li>
+    <li class="step" data-step="3"><span class="st-dot">3</span><span class="st-txt">المراجعة والتأكيد</span></li>
+  </ol>
+
+  <!-- خطوة ١ -->
+  <section class="co-step" id="coStep1">
+    <div class="panel">
+      <label class="field">
+        <span class="field-label">الاسم بالكامل</span>
+        <input id="fName" type="text" autocomplete="name" maxlength="80" placeholder="مثال: محمود محمد">
+        <span class="err" data-for="fName"></span>
+      </label>
+      <label class="field">
+        <span class="field-label">رقم الموبايل (واتساب)</span>
+        <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+        <span class="err" data-for="fPhone"></span>
+      </label>
+      <label class="field">
+        <span class="field-label">الإيميل (اختياري — بيخلي طلباتك تظهر في حسابك)</span>
+        <input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+        <span class="err" data-for="fEmail"></span>
+      </label>
+      <label class="field">
+        <span class="field-label">المحافظة</span>
+        <select id="fGov"></select>
+        <span class="err" data-for="fGov"></span>
+      </label>
+      <p class="gov-note">بنشحن للمحافظات اللي في القائمة دي بس.</p>
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label">المنطقة / الحي</span>
+          <input id="fArea" type="text" list="areaList" autocomplete="address-level3" placeholder="مثال: مدينة نصر، عين شمس، المطرية">
+          <span class="err" data-for="fArea"></span>
+        </label>
+      </div>
+      <datalist id="areaList"></datalist>
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label">اسم الشارع</span>
+          <input id="fStreet" type="text" autocomplete="address-line1" placeholder="مثال: شارع عباس العقاد">
+          <span class="err" data-for="fStreet"></span>
+        </label>
+        <label class="field field-sm">
+          <span class="field-label">رقم العمارة</span>
+          <input id="fBuilding" type="text" inputmode="numeric" placeholder="12">
+          <span class="err" data-for="fBuilding"></span>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field field-sm">
+          <span class="field-label">الدور <small>(اختياري)</small></span>
+          <input id="fFloor" type="text" inputmode="numeric" placeholder="3">
+        </label>
+        <label class="field field-sm">
+          <span class="field-label">الشقة <small>(اختياري)</small></span>
+          <input id="fApt" type="text" inputmode="numeric" placeholder="5">
+        </label>
+      </div>
+      <label class="field">
+        <span class="field-label">علامة مميزة <small>(اختياري)</small></span>
+        <input id="fLandmark" type="text" maxlength="200" placeholder="مثال: جنب صيدلية العزبي، فوق محل البقالة">
+      </label>
+      <input id="fAddr" type="hidden" value="">
+
+      <div class="map-block">
+        <button type="button" class="map-toggle" id="mapToggle" aria-expanded="false" aria-controls="mapWrap">
+          <span class="map-toggle-ico" aria-hidden="true">◉</span>
+          <span>حدّد موقعك على الخريطة <small>(أسرع للمندوب، واختياري)</small></span>
+        </button>
+        <div class="map-wrap" id="mapWrap" hidden>
+          <p class="map-hint" id="mapHint">دوس على الخريطة تحدد مكانك بنفسك، أو اسحب الدبوس.</p>
+          <div id="pinMap" class="pin-map" role="application" aria-label="خريطة تحديد الموقع"></div>
+          <div class="map-actions">
+            <button type="button" class="btn-ghost btn-mini" id="useMyLoc">استخدم موقعي الحالي</button>
+            <button type="button" class="btn-ghost btn-mini" id="clearPin" hidden>امسح الموقع</button>
+          </div>
+          <p class="map-warn" id="geoNote" hidden></p>
+          <p class="map-note" id="pinNote" hidden></p>
+          <label class="field" style="margin-bottom:0">
+            <span class="field-label">بديل: الصق لينك الموقع من جوجل مابس</span>
+            <input id="fMapLink" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/…">
+            <span class="err" data-for="fMapLink"></span>
+          </label>
+        </div>
+      </div>
+      <label class="field" style="margin-bottom:0">
+        <span class="field-label">ملاحظات (اختياري)</span>
+        <input id="fNote" type="text" maxlength="500" placeholder="مثال: كلمني قبل التوصيل">
+      </label>
+    </div>
+    <button class="btn-primary" type="button" id="toStep2">متابعة للشحن</button>
+  </section>
+
+  <!-- خطوة ٢ -->
+  <section class="co-step" id="coStep2" hidden>
+    <div class="panel">
+      <h2 class="panel-title">طريقة الشحن</h2>
+      <div class="ship-opt" id="shipOpt">
+        <span class="radio on" aria-hidden="true"></span>
+        <div>
+          <b>توصيل للعنوان</b>
+          <small id="shipOptMeta">—</small>
+        </div>
+        <b class="ship-opt-price" id="shipOptPrice">—</b>
+      </div>
+      <p class="ship-hint" id="shipHint2" hidden></p>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">طريقة الدفع</h2>
+      <div class="ship-opt pay-opt on" id="payCod" data-pay="cod" role="radio" tabindex="0" aria-checked="true">
+        <span class="radio on" aria-hidden="true"></span>
+        <div><b>الدفع عند الاستلام</b><small>بتدفع كاش للمندوب وقت التسليم</small></div>
+      </div>
+      <div class="ship-opt pay-opt" id="payWallet" data-pay="wallet" role="radio" tabindex="0" aria-checked="false">
+        <span class="radio" aria-hidden="true"></span>
+        <div><b>تحويل إنستاباي أو محفظة اتصالات</b><small>بتحوّل بعد ما نأكدلك إن الطلب متوفر، والشحن بيبدأ بعد تأكيد التحويل</small></div>
+      </div>
+
+      <div class="pay-split" id="paySplit" hidden>
+        <div class="pay-split-head">
+          <b>تدفع كام دلوقتي؟</b>
+          <small>اللي بتحوّله دلوقتي على المحفظة، والباقي بتدفعه للمندوب عند الاستلام.</small>
+        </div>
+        <div class="ship-opt pay-mode on" id="payFull" data-mode="full" role="radio" tabindex="0" aria-checked="true">
+          <span class="radio on" aria-hidden="true"></span>
+          <div><b>المبلغ كله</b><small id="payFullMeta">—</small></div>
+        </div>
+        <div class="ship-opt pay-mode" id="payDeposit" data-mode="deposit" role="radio" tabindex="0" aria-checked="false">
+          <span class="radio" aria-hidden="true"></span>
+          <div><b>عربون</b><small>بتدفع جزء دلوقتي، والباقي عند الاستلام</small></div>
+        </div>
+        <label class="field" id="depositField" hidden>
+          <span class="field-label">مبلغ العربون</span>
+          <input id="fDeposit" type="number" inputmode="numeric" min="50" step="5" placeholder="مثال: 100">
+        </label>
+        <div class="pay-split-sum" id="paySplitSum" hidden>
+          <div><span>المدفوع دلوقتي</span><b id="splitPaid">—</b></div>
+          <div><span>الباقي عند الاستلام</span><b id="splitDue">—</b></div>
+        </div>
+      </div>
+      <p class="ship-hint">التوفر بيتأكد على واتساب قبل الشحن، ولو الصنف مش متاح بنرجّعلك المبلغ كامل.</p>
+    </div>
+    <div class="panel totals">
+      <div class="trow"><span>الإجمالي الفرعي</span><b id="s2Subtotal">0 ج.م</b></div>
+      <div class="trow"><span>الشحن</span><b id="s2Ship">—</b></div>
+      <div class="trow grand"><span id="s2TotalLabel">الإجمالي</span><b id="s2Total">0 ج.م</b></div>
+    </div>
+    <button class="btn-primary" type="button" id="toStep3">متابعة للمراجعة</button>
+  </section>
+
+  <!-- خطوة ٣ -->
+  <section class="co-step" id="coStep3" hidden>
+    <div class="panel totals">
+      <h2 class="panel-title">المنتجات</h2>
+      <ul id="coItems" class="co-items"></ul>
+      <div class="trow"><span>الإجمالي الفرعي</span><b id="coSubtotal">0 ج.م</b></div>
+      <div class="trow"><span>الشحن</span><b id="coShip">—</b></div>
+      <div class="trow grand"><span id="coTotalLabel">الإجمالي</span><b id="coTotal">0 ج.م</b></div>
+      <div class="trow" id="coPaidRow" hidden><span>المدفوع دلوقتي</span><b id="coPaid">—</b></div>
+      <div class="trow" id="coDueRow" hidden><span>الباقي عند الاستلام</span><b id="coDue">—</b></div>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">التوصيل</h2>
+      <div class="review-row"><span>الاسم</span><b id="rvName">—</b></div>
+      <div class="review-row"><span>الموبايل</span><b id="rvPhone">—</b></div>
+      <div class="review-row"><span>المحافظة</span><b id="rvGov">—</b></div>
+      <div class="review-row"><span>العنوان</span><b id="rvAddr">—</b></div>
+      <div class="review-row" id="rvMapRow" hidden><span>الموقع</span><b><a id="rvMap" href="#" target="_blank" rel="noopener">افتح على الخريطة</a></b></div>
+      <div class="review-row"><span>التوصيل</span><b id="rvEta">—</b></div>
+      <div class="review-row"><span>الميعاد</span><b id="rvEtaDates">—</b></div>
+      <button class="link-btn" type="button" id="editStep1">تعديل البيانات</button>
+    </div>
+    <div class="panel note-panel" id="pauseBox" hidden>
+      <b>استقبال الطلبات واقف مؤقتًا</b>
+      <p>مش بنستقبل طلبات جديدة دلوقتي لحد ما نتأكد من التوفر، فمينفعش نأكد طلب مش هنقدر نجيبه. كلّمنا على واتساب وقولنا عايز إيه وهنرتبهالك أول ما نرجع.</p>
+    </div>
+    <button class="btn-primary" id="sendOrder" type="button">تأكيد الطلب</button>
+    <p class="send-note co-err" id="coErr" hidden role="alert"></p>
+    <button class="btn-ghost" id="coWaFallback" type="button" hidden>ابعت الطلب على واتساب</button>
+    <p class="send-note">الطلب بيتسجل هنا ورقم الطلب بيظهرلك في الخطوة اللي بعدها، وبيفتح واتساب برسالة فيها الطلب كامل كنسخة عند المتجر. متبعتش الرسالة لحد ما تتأكد إن كل حاجة صح.</p>
+  </section>
+</main>
+
+<!-- ============ تم ============ -->
+<main id="viewDone" hidden>
+  <div class="done-card">
+    <div class="done-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6 12-12L20.2 5.6z"/></svg></div>
+    <h1 id="doneTitle">تم إنشاء طلبك</h1>
+    <p>رقم الطلب <b id="doneCode">—</b></p>
+    <div id="doneSummary" class="panel totals"></div>
+    <div class="panel note-panel" id="donePolicy">
+      <b>الاستبدال والاسترجاع</b>
+      <p>عندك ١٤ يوم من استلام الطلب تستبدل أو ترجع وتاخد فلوسك، والمنتج يكون بحالته وبتغليفه. بنحتاج نعرف سبب الإرجاع عشان نرتبه مع المورد.</p>
+      <p>ولو المنتج فيه عيب، كلّمنا على واتساب في أول ١٤ يوم من الاستلام وبنرتب الإجراء معاك.</p>
+      <p>لو رجعت المنتج من غير عيب، مصاريف شحن الإرجاع بتتخصم من المبلغ اللي بيرجعلك. وكل الحالات بنرتبها معاك على واتساب.</p>
+    </div>
+    <div class="panel pay-box" id="donePayBox" hidden>
+      <h2 class="panel-title">تحويل المبلغ</h2>
+      <div class="pay-row"><span>رقم التحويل</span><b class="pay-num" dir="ltr">01125278228</b></div>
+      <div class="pay-row"><span>المبلغ المطلوب تحويله</span><b id="donePayAmount">—</b></div>
+      <div class="pay-row" id="doneDueRow" hidden><span>الباقي عند الاستلام</span><b id="doneDue">—</b></div>
+      <div class="pay-row"><span>رقم الطلب</span><b id="donePayCode" dir="ltr">—</b></div>
+      <p class="pay-steps" id="donePaySteps">متحولش قبل ما نأكدلك على واتساب إن الطلب متوفر. بعد التأكيد حوّل المبلغ من إنستاباي أو محفظة اتصالات، وابعت صورة التحويل مع رقم الطلب. الشحن بيبدأ بعد ما نتأكد إن التحويل وصل.</p>
+    </div>
+    <div class="panel eta-card">
+      <span class="eta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h9.5c.55 0 1 .45 1 1V15H3a1 1 0 0 1-1-1V6.5c0-.55.45-1 1-1zm12.5 3H19l3 3.2V14a1 1 0 0 1-1 1h-1.1a2.9 2.9 0 0 0-5.8 0h-2.6V9.5c0-.55.45-1 1-1h2zM6.5 21a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4zm10.4 0a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/></svg></span>
+      <div>
+        <b id="doneEta">—</b>
+        <p class="eta-dates" id="doneEtaDates"></p>
+        <small>مفيش ميعاد توصيل مؤكد لحد ما نأكد الطلب والتوفر على واتساب.</small>
+      </div>
+    </div>
+    <p class="note-panel" id="doneNote">طلبك اتسجل هنا، وفيه نسخة بتتبعت على واتساب المتجر كنسخة احتياطية. احتفظ برقم الطلب ده، وتقدر تتابع حالته في أي وقت من «تتبع طلبك».</p>
+    <button class="btn-primary" type="button" data-go="track" id="doneTrack">تتبع الطلب</button>
+    <button class="btn-ghost" type="button" id="doneReceipt">افتح الإيصال</button>
+    <a class="btn-primary btn-wa-send" id="doneWa" href="#" target="_blank" rel="noopener">ابعت نسخة الطلب على واتساب</a>
+    <button class="btn-ghost" type="button" data-go="shop">كمّل تسوق</button>
+  </div>
+</main>
+
+<!-- ============ تتبع ============ -->
+<main id="viewTrack" hidden>
+  <div class="page-head">
+    <button class="back-btn" type="button" data-go="shop">→ رجوع للمتجر</button>
+    <h1>تتبع طلبك</h1>
+  </div>
+  <div class="panel">
+    <label class="field" style="margin-bottom:8px">
+      <span class="field-label">رقم الطلب</span>
+      <input id="trackCode" type="text" placeholder="KZ-000000-0000" autocomplete="off">
+    </label>
+    <button class="btn-primary" type="button" id="trackBtn" style="margin-bottom:0">اعرض الطلب</button>
+  </div>
+  <div id="trackResult"></div>
+  <div class="panel note-panel">
+    <b>ملاحظة مهمة</b>
+    <p>الحالة اللي بتشوفها هنا بيحددها المتجر بنفسه، فلو المتجر قال «تم الشحن» هتلاقيها هنا «تم الشحن».</p>
+    <p>اكتب رقم الطلب وهتشوف حالته من أي جهاز. لو عندك حساب على المتجر، كل طلباتك بتظهر جوه <b>حسابي</b> ومعاها التفاصيل. ومحتاج أي حاجة تانية؟ كلّمنا على واتساب وقولنا رقم الطلب.</p>
+  </div>
+</main>
+
+<!-- ============ إيصال الطلب ============ -->
+<main id="viewReceipt" hidden>
+  <div class="page-head">
+    <button class="back-btn" type="button" data-go="shop">→ رجوع للمتجر</button>
+    <h1>إيصال الطلب</h1>
+  </div>
+  <div id="receiptBody"></div>
+</main>
+
+<!-- ============ حسابي ============ -->
+<main id="viewAccount" hidden>
+  <div class="page-head">
+    <button class="back-btn" type="button" data-go="shop">→ رجوع للمتجر</button>
+    <h1>حسابي</h1>
+  </div>
+  <div id="acOut">
+    <div class="panel">
+      <h2 class="panel-title" id="acFormTitle">تسجيل الدخول</h2>
+      <label class="field">
+        <span class="field-label">الإيميل</span>
+        <input id="acEmailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label class="field">
+        <span class="field-label">كلمة السر</span>
+        <input id="acPassInput" type="password" autocomplete="current-password" placeholder="٦ حروف على الأقل">
+      </label>
+      <button class="btn-primary" type="button" id="acSubmit">دخول</button>
+      <button class="dac-social" type="button" id="acGoogle" hidden><span class="soc-ico">G</span> المتابعة بحساب جوجل</button>
+      <button class="dac-social" type="button" id="acFacebook" hidden><span class="soc-ico">f</span> المتابعة بحساب فيسبوك</button>
+      <p class="send-note" id="acMsg"></p>
+      <button class="link-btn" type="button" id="acToggle">معنديش حساب — أعمل حساب جديد</button>
+    </div>
+    <div class="panel note-panel">
+      <b>الحساب اختياري</b>
+      <p>تقدر تطلب عادي من غير حساب خالص وبنفس الخطوات. الحساب بس بيوريك طلباتك وتقدر تتابعها من أي موبايل.</p>
+    </div>
+  </div>
+
+  <div id="acIn" hidden>
+    <div class="panel">
+      <h2 class="panel-title">بيانات الحساب</h2>
+      <div class="review-row"><span>الإيميل</span><b id="acEmail">—</b></div>
+      <label class="field" style="margin-top:10px">
+        <span class="field-label">رقم الموبايل اللي بتطلب بيه (لربط طلباتك القديمة)</span>
+        <input id="acPhoneInput" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+      </label>
+      <button class="btn-primary" type="button" id="acSavePhone">اربط طلباتي</button>
+      <p class="send-note" id="acClaimNote"></p>
+      <button class="link-btn" type="button" id="acLogout">تسجيل خروج</button>
+    </div>
+    <div class="panel">
+      <h2 class="panel-title">طلباتي في الحساب</h2>
+      <ul id="acOnlineOrders" class="order-list"><li class="muted">بنجيب طلباتك…</li></ul>
+    </div>
+  </div>
+
+  <div class="panel" id="acStats" hidden>
+    <h2 class="panel-title">ملخص حسابك</h2>
+    <div class="stat-row">
+      <div class="stat"><b id="acStatOrders">0</b><span>طلب</span></div>
+      <div class="stat"><b id="acStatSpent">0 ج.م</b><span>إجمالي المشتريات</span></div>
+      <div class="stat"><b id="acStatLast">—</b><span>آخر طلب</span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 class="panel-title">بياناتي المحفوظة</h2>
+    <div class="review-row"><span>الاسم</span><b id="acName">—</b></div>
+    <div class="review-row"><span>الموبايل</span><b id="acPhone">—</b></div>
+    <div class="review-row"><span>المحافظة</span><b id="acGov">—</b></div>
+    <div class="review-row"><span>المنطقة / الحي</span><b id="acArea">—</b></div>
+    <div class="review-row"><span>الشارع</span><b id="acStreet">—</b></div>
+    <div class="review-row"><span>علامة مميزة</span><b id="acLandmark">—</b></div>
+    <div class="review-row" id="acMapRow" hidden><span>الموقع</span><b><a id="acMap" href="#" target="_blank" rel="noopener">افتح على الخريطة</a></b></div>
+    <div class="review-row"><span>العنوان كامل</span><b id="acAddr">—</b></div>
+    <button class="link-btn" type="button" id="acEdit">تعديل البيانات</button>
+  </div>
+  <div class="panel">
+    <h2 class="panel-title">طلباتي على الجهاز ده</h2>
+    <ul id="acOrders" class="order-list"></ul>
+  </div>
+  <div class="panel note-panel">
+    <b>البيانات على الجهاز ده</b>
+    <p>الاسم والموبايل والعنوان محفوظين على المتصفح ده عشان تطلب أسرع. لو سجلت دخول، طلباتك بتظهر في «طلباتي في الحساب» من أي موبايل.</p>
+  </div>
+</main>
+
+<!-- ============ من نحن ============ -->
+<main id="viewAbout" hidden>
+  <div class="page-head">
+    <button class="back-btn" type="button" data-go="shop">→ رجوع للمتجر</button>
+    <h1>من نحن</h1>
+  </div>
+  <div class="panel prose">
+    <p><b>كنزاوي</b> متجر إلكتروني مصري بيديره <b>محمود محمد</b>، وبيبيع حاجات للبيت والمطبخ والحمام والموبايل: أدوات صغيرة بتسهّل الاستخدام اليومي.</p>
+    <p>بدأت الحكاية إني كنت بدور على حاجات كويسة بسعر معقول، ولقيت نفسي بسأل الموردين وأجرّب البضاعة بنفسي قبل ما أبيعها. دلوقتي بختار كل منتج بنفس الطريقة: لو مش هستخدمه أنا، مش هعرضه عليك.</p>
+    <p>إحنا <b>بائع مستقل (Reseller)</b>، مش وكيل ولا تابع لأي ماركة. أسماء الماركات والموديلات المذكورة ملك أصحابها وبتُستخدم للتعريف بالمنتج بس.</p>
+    <p>البضاعة بتيجي من موردين مصريين، و<b>الضمان على المورد</b> مش على المتجر، ومدته بتختلف من منتج للتاني. بنوصّلك بيانات المورد مع المنتج وبنساعدك في المتابعة لو احتجت.</p>
+    <p>الدفع كاش عند الاستلام، والشحن بيتحسب في السلة حسب المحافظة وبيتدفع للمندوب وقت التسليم، وكل أوردر بنأكده على واتساب قبل ما يتشحن.</p>
+    <p><b>الاستبدال والاسترجاع:</b> عندك ١٤ يوم من استلام الطلب تستبدل المنتج أو ترجعه وتاخد فلوسك، والمنتج يكون بحالته وبتغليفه، وبنحتاج نعرف سبب الإرجاع عشان نرتبه مع المورد. ولو المنتج فيه عيب، كلّمنا على واتساب في أول ١٤ يوم من الاستلام وبنرتب الإجراء معاك. ولو رجعته من غير عيب، مصاريف شحن الإرجاع بتتخصم من المبلغ اللي بيرجعلك.</p>
+  </div>
+</main>
+
+<!-- ============ اتصل بنا ============ -->
+<main id="viewContact" hidden>
+  <div class="page-head">
+    <button class="back-btn" type="button" data-go="shop">→ رجوع للمتجر</button>
+    <h1>اتصل بنا</h1>
+  </div>
+  <div class="panel">
+    <div class="contact-row">
+      <span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2z"/></svg></span>
+      <div><b>استفسار أو شكوى</b><small>واتساب، من ١٠ ص لـ ١٠ م، ومتوسط الرد في نفس اليوم</small></div>
+      <a class="btn-mini" href="https://wa.me/201125278228?text=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%A3%D9%88%20%D8%B4%D9%83%D9%88%D9%89%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1" target="_blank" rel="noopener">افتح</a>
+    </div>
+    <div class="contact-row">
+      <span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.2 2.2z"/></svg></span>
+      <div><b>تليفون</b><small>01125278228</small></div>
+      <a class="btn-mini" href="tel:+201125278228">اتصل</a>
+    </div>
+    <div class="contact-row">
+      <span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.2 6.3 3.1L12 10.4 5.7 7.3 12 4.2zM5 9.1l6 3v7.4l-6-3V9.1zm8 10.4v-7.4l6-3v7.4l-6 3z"/></svg></span>
+      <div><b>استفسار عن طلب</b><small>ابعت رقم الطلب على واتساب</small></div>
+      <button class="btn-mini" type="button" data-go="track">تتبع</button>
+    </div>
+  </div>
+  <div class="panel note-panel">
+    <b>الشحن والتوصيل</b>
+    <p>الشحن بيتحسب في السلة حسب المحافظة وبيتدفع للمندوب عند الاستلام، والتوصيل بيبدأ بعد تأكيد الطلب، والميعاد بيتأكد على واتساب.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-brand">
+    <img class="brand-mark-img" src="assets/brand-mark.png" alt="" width="512" height="512" aria-hidden="true">
+    <div>
+      <strong>كنزاوي</strong>
+      <p>حاجات للبيت والمطبخ والحمام والموبايل، مختارة واحدة واحدة، والسعر مكتوب قبل ما تطلب.</p>
+    </div>
+  </div>
+  <div class="footer-notes">
+    <p class="footer-note">
+    إحنا <strong>بائع مستقل (Reseller)</strong>، مش وكيل ولا تابع لأي ماركة. أسماء الماركات والموديلات المذكورة ملك أصحابها وبتُستخدم للتعريف بالمنتج بس.
+    البضاعة بتيجي من موردين مصريين، و<strong>الضمان على المورد</strong> مش على المتجر،
+    ومدته بتختلف من منتج للتاني.
+  </p>
+  <p class="footer-note">الأسعار بالجنيه المصري. <strong>الشحن بيتحسب في السلة حسب المحافظة</strong> وبيتدفع للمندوب عند الاستلام.</p>
+  <p class="footer-note"><strong>الاستبدال والاسترجاع:</strong> ١٤ يوم من الاستلام والمنتج بحالته وبتغليفه، وبنحتاج نعرف سبب الإرجاع، ومصاريف شحن الإرجاع بتتخصم لو مفيش عيب.</p>
+  </div>
+  <p class="footer-contact">استفسار أو شكوى: <a href="https://wa.me/201125278228?text=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%A3%D9%88%20%D8%B4%D9%83%D9%88%D9%89%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1" target="_blank" rel="noopener">واتساب 01125278228</a></p>
+</footer>
+
+<div class="cart-bar" id="cartBar" hidden>
+  <div class="cart-bar-info"><span id="cartBarCount">0 منتجات</span><b id="cartBarTotal">0 ج.م</b></div>
+  <button type="button" class="cart-bar-btn" id="cartBarBtn">عرض السلة</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="noscript">المتجر محتاج JavaScript عشان تشوف المنتجات وتعمل طلب. فعّله من إعدادات المتصفح وحدّث الصفحة، أو كلّمنا على واتساب 01125278228.</div>
+</noscript>
+<script src="assets/products.js"></script>
+<script src="assets/shipping.js"></script>
+<script src="assets/status.js"></script>
+<script src="assets/bundles.js"></script>
+<script src="assets/db.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/pwa.js"></script>
+</body>
+</html>
