@@ -1,12 +1,16 @@
 /* كنزاوي: عامل الخدمة، بيخلي المتجر يفتح من غير نت */
-var CACHE = "kanzawy-v51";
+var CACHE = "kanzawy-v54";
 var SHELL = [
   "/", "/index.html", "/manifest.webmanifest",
   "/assets/style.css", "/assets/app.js", "/assets/products.js", "/assets/shipping.js",
   "/assets/status.js", "/assets/bundles.js", "/assets/db.js", "/assets/pwa.js",
   "/assets/favicon-32.png", "/assets/favicon-48.png", "/assets/placeholder.svg",
   "/assets/icon-192.png", "/assets/icon-512.png", "/assets/icon-maskable-512.png",
-  "/assets/brand-lockup.png", "/assets/brand-lockup-sm.png", "/assets/brand-mark.png"
+  "/assets/brand-lockup.png", "/assets/brand-lockup-sm.png", "/assets/brand-mark.png",
+  "/assets/vendor/leaflet/leaflet.js", "/assets/vendor/leaflet/leaflet.css",
+  "/assets/vendor/leaflet/images/marker-icon.png", "/assets/vendor/leaflet/images/marker-icon-2x.png",
+  "/assets/vendor/leaflet/images/marker-shadow.png", "/assets/vendor/leaflet/images/layers.png",
+  "/assets/vendor/leaflet/images/layers-2x.png"
 ];
 
 self.addEventListener("install", function (e) {

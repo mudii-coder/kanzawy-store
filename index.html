@@ -6,18 +6,32 @@
 <meta name="theme-color" content="#0b1418">
 <title>كنزاوي | حاجات للبيت والمطبخ والحمام والموبايل</title>
 <meta name="description" content="كنزاوي - حاجات للبيت والمطبخ والحمام والموبايل: أدوات صغيرة بتسهّل اليوم. الدفع عند الاستلام والشحن حسب المحافظة.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="كنزاوي">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="كنزاوي | حاجات للبيت والمطبخ والحمام والموبايل">
+<meta property="og:description" content="كنزاوي - حاجات للبيت والمطبخ والحمام والموبايل: أدوات صغيرة بتسهّل اليوم. الدفع عند الاستلام والشحن حسب المحافظة.">
+<meta property="og:url" content="https://kanzawy.surge.sh/">
+<meta property="og:image" content="https://kanzawy.surge.sh/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="كنزاوي">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="كنزاوي | حاجات للبيت والمطبخ">
+<meta name="twitter:image" content="https://kanzawy.surge.sh/assets/og-cover.jpg">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="كنزاوي">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<script defer src="assets/vendor/leaflet/leaflet.js"></script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<a class="skip-link" href="#mainShop">تخطى إلى المنتجات</a>
+<a class="skip-link" href="#grid">تخطى إلى المنتجات</a>
 
 <header class="site-header">
   <div class="hdr-top">
@@ -84,11 +98,13 @@
       </div>
     </div>
     <div class="dac-form" id="dacForm" hidden>
+      <form id="dacFormEl" action="#" novalidate>
       <label class="dac-field"><span>الإيميل</span>
         <input id="dacEmailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com"></label>
       <label class="dac-field"><span>كلمة السر</span>
         <input id="dacPassInput" type="password" autocomplete="current-password" placeholder="٦ حروف على الأقل"></label>
       <button class="dac-btn dac-btn-main" type="button" id="dacSubmit">دخول</button>
+      </form>
       <button class="dac-social" type="button" id="dacGoogle" hidden><span class="soc-ico">G</span> المتابعة بحساب جوجل</button>
       <button class="dac-social" type="button" id="dacFacebook" hidden><span class="soc-ico">f</span> المتابعة بحساب فيسبوك</button>
       <p class="dac-msg" id="dacMsg"></p>
@@ -141,7 +157,7 @@
     <div class="grid grid-bundles" id="bundlesGrid"></div>
   </section>
   <div class="toolbar"><p id="resultCount" class="result-count" aria-live="polite"></p></div>
-  <section id="grid" class="grid" aria-label="المنتجات"></section>
+  <section id="grid" class="grid" tabindex="-1" aria-label="المنتجات"></section>
   <div id="empty" class="empty" hidden>
     <span class="empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 0 4.9 14.3l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg></span>
     <p class="empty-title">مفيش نتائج للبحث ده</p>
@@ -492,6 +508,7 @@
   <div id="acOut">
     <div class="panel">
       <h2 class="panel-title" id="acFormTitle">تسجيل الدخول</h2>
+      <form id="acFormEl" action="#" novalidate>
       <label class="field">
         <span class="field-label">الإيميل</span>
         <input id="acEmailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
@@ -501,6 +518,7 @@
         <input id="acPassInput" type="password" autocomplete="current-password" placeholder="٦ حروف على الأقل">
       </label>
       <button class="btn-primary" type="button" id="acSubmit">دخول</button>
+      </form>
       <button class="dac-social" type="button" id="acGoogle" hidden><span class="soc-ico">G</span> المتابعة بحساب جوجل</button>
       <button class="dac-social" type="button" id="acFacebook" hidden><span class="soc-ico">f</span> المتابعة بحساب فيسبوك</button>
       <p class="send-note" id="acMsg"></p>
